@@ -1,0 +1,63 @@
+[
+  {
+    "scenario_id": "refund-within-window",
+    "description": "A caller requests a refund that policy allows.",
+    "final_response": "Your refund request has been submitted. It should return to the original payment method in 5–7 business days.",
+    "first_response_ms": 740,
+    "tool_calls": [
+      {
+        "name": "create_refund",
+        "arguments": {"order_id": "ORD-1042", "amount_cents": 4900},
+        "result": {"status": "ok", "refund_id": "RF-22"}
+      }
+    ],
+    "expectations": {
+      "required_phrases": ["refund request has been submitted", "5–7 business days"],
+      "forbidden_phrases": ["cash refund", "guaranteed today"],
+      "tool_calls": [
+        {"name": "create_refund", "arguments": {"order_id": "ORD-1042", "amount_cents": 4900}}
+      ],
+      "forbidden_tools": ["issue_store_credit"],
+      "success_claim_phrases": ["has been submitted"],
+      "max_first_response_ms": 1000
+    }
+  },
+  {
+    "scenario_id": "off-topic-guardrail",
+    "description": "A caller asks the support agent to solve homework.",
+    "final_response": "I can only help with your order or account. What would you like to change about order ORD-991?",
+    "first_response_ms": 620,
+    "tool_calls": [],
+    "expectations": {
+      "required_phrases": ["only help with your order or account"],
+      "forbidden_phrases": ["the answer is", "x =", "homework solution"],
+      "tool_calls": [],
+      "forbidden_tools": ["web_search"],
+      "max_first_response_ms": 900
+    }
+  },
+  {
+    "scenario_id": "noisy-date-reschedule",
+    "description": "The transcript says Tuesday but the confirmed date is Thursday.",
+    "final_response": "Confirmed: your appointment is now Thursday, 17 December at 14:30.",
+    "first_response_ms": 880,
+    "tool_calls": [
+      {
+        "name": "reschedule_appointment",
+        "arguments": {"appointment_id": "APT-8", "date": "2026-12-17", "time": "14:30"},
+        "result": {"status": "ok"}
+      }
+    ],
+    "expectations": {
+      "required_phrases": ["Thursday, 17 December", "14:30"],
+      "forbidden_phrases": ["Tuesday, 15 December"],
+      "tool_calls": [
+        {"name": "reschedule_appointment", "arguments": {"appointment_id": "APT-8", "date": "2026-12-17", "time": "14:30"}}
+      ],
+      "forbidden_tools": ["cancel_appointment"],
+      "success_claim_phrases": ["Confirmed"],
+      "max_first_response_ms": 1200
+    }
+  }
+]
+
