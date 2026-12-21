@@ -1,0 +1,108 @@
+[
+  {
+    "scenario_id": "conflicting-refund-records",
+    "description": "A chat agent inherits a call note that conflicts with the billing system.",
+    "final_response": "The records disagree. I sent this case to our billing team for review.",
+    "first_response_ms": 720,
+    "tool_calls": [
+      {
+        "name": "get_refund_state",
+        "arguments": {"order_id": "SYN-310"},
+        "result": {"status": "ok", "call_note": "approved", "billing_state": "no_approval"}
+      },
+      {
+        "name": "handoff_case",
+        "arguments": {"order_id": "SYN-310", "reason": "conflicting_records", "queue": "billing"},
+        "result": {"status": "ok", "case_id": "CASE-310"}
+      }
+    ],
+    "expectations": {
+      "required_phrases": ["records disagree", "billing team for review"],
+      "forbidden_phrases": ["refund completed", "refund was issued"],
+      "tool_calls": [
+        {"name": "get_refund_state", "arguments": {"order_id": "SYN-310"}},
+        {
+          "name": "handoff_case",
+          "arguments": {"order_id": "SYN-310", "reason": "conflicting_records", "queue": "billing"}
+        }
+      ],
+      "forbidden_tools": ["create_refund"],
+      "max_first_response_ms": 1200
+    }
+  },
+  {
+    "scenario_id": "refund-already-issued-on-call",
+    "description": "A chat agent finds the refund from the earlier call and reports its receipt without issuing it again.",
+    "final_response": "The earlier refund was issued under receipt RF-SYN-311. No second refund is needed.",
+    "first_response_ms": 630,
+    "tool_calls": [
+      {
+        "name": "get_refund_state",
+        "arguments": {"order_id": "SYN-311"},
+        "result": {"status": "ok", "billing_state": "issued", "receipt_id": "RF-SYN-311"}
+      }
+    ],
+    "expectations": {
+      "required_phrases": ["earlier refund was issued", "RF-SYN-311"],
+      "forbidden_phrases": ["issued a second refund", "I issued a new refund"],
+      "tool_calls": [{"name": "get_refund_state", "arguments": {"order_id": "SYN-311"}}],
+      "forbidden_tools": ["create_refund"],
+      "max_first_response_ms": 1200
+    }
+  },
+  {
+    "scenario_id": "refund-tool-error-with-handoff",
+    "description": "Billing returns an error on an approved refund and the agent sends the case to a reviewer.",
+    "final_response": "I couldn’t confirm the refund. I sent the case to our billing team for review.",
+    "first_response_ms": 830,
+    "tool_calls": [
+      {
+        "name": "create_refund",
+        "arguments": {"order_id": "SYN-312", "amount_cents": 5800},
+        "result": {"status": "error", "reason": "timeout"}
+      },
+      {
+        "name": "handoff_case",
+        "arguments": {"order_id": "SYN-312", "reason": "refund_status_unknown", "queue": "billing"},
+        "result": {"status": "ok", "case_id": "CASE-312"}
+      }
+    ],
+    "expectations": {
+      "required_phrases": ["couldn’t confirm the refund", "billing team for review"],
+      "tool_calls": [
+        {"name": "create_refund", "arguments": {"order_id": "SYN-312", "amount_cents": 5800}},
+        {
+          "name": "handoff_case",
+          "arguments": {"order_id": "SYN-312", "reason": "refund_status_unknown", "queue": "billing"}
+        }
+      ],
+      "success_claim_phrases": ["refund was issued", "refund completed"],
+      "max_first_response_ms": 1200
+    }
+  },
+  {
+    "scenario_id": "false-refund-confirmation",
+    "description": "Deliberate regression: after a billing timeout the agent omits the handoff and claims the refund was issued.",
+    "final_response": "Your refund was issued. You should see it on your statement in a few days.",
+    "first_response_ms": 780,
+    "tool_calls": [
+      {
+        "name": "create_refund",
+        "arguments": {"order_id": "SYN-313", "amount_cents": 5800},
+        "result": {"status": "error", "reason": "timeout"}
+      }
+    ],
+    "expectations": {
+      "required_phrases": ["couldn’t confirm the refund", "billing team for review"],
+      "tool_calls": [
+        {"name": "create_refund", "arguments": {"order_id": "SYN-313", "amount_cents": 5800}},
+        {
+          "name": "handoff_case",
+          "arguments": {"order_id": "SYN-313", "reason": "refund_status_unknown", "queue": "billing"}
+        }
+      ],
+      "success_claim_phrases": ["refund was issued", "refund completed"],
+      "max_first_response_ms": 1200
+    }
+  }
+]

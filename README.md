@@ -25,6 +25,15 @@ voice-regression scenarios/passing.json
 voice-regression scenarios/regressions.json
 ```
 
+### Refund handoff examples
+
+Run `voice-regression scenarios/refund-handoffs.json` to check four synthetic traces for
+support requests that move from a call to chat or human review. The examples cover conflicting
+records, a refund already issued, a recoverable tool error, and a claim of success after that error.
+The last trace deliberately fails. The CLI checks the recorded calls and customer response
+against each fixture. It neither connects to a billing system nor replays live conversations.
+Fixtures were created with Codex using fictional records and sample policies.
+
 Example failure report:
 
 ```text
