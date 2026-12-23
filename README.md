@@ -73,11 +73,8 @@ is rejected. The synthetic examples contain no customer audio or personal data.
 
 ## Why I built it
 
-Tuner's public launch notes describe voice-agent tests in CI and failures caused by noisy transcripts, silent
-tool errors and unexpected caller behaviour. I built this compact companion project to explore the same
-engineering boundary: which failures should be cheap, deterministic pull-request blockers before a team spends
-time on richer simulations.
-
-This project is independent and is not affiliated with or endorsed by Tuner.
+Some voice-agent failures need realistic simulations to find. Others are cheap to catch: a wrong tool argument, or
+an agent that says "done" after its tool call failed. I built this small project to work out which failures should
+block a pull request before a team spends time on richer simulations.
 
 Built by [Abdul Ahad Ali Khan](https://abdulahad.website).
